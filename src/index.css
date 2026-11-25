@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f7f8f3;
+  --color-ink: #1d3029;
+  --color-muted: #4f635b;
+  --color-brand: #174436;
+  --color-brand-hover: #10392c;
+  --color-border: #d8e1d9;
+  --color-focus: #297354;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-focus;
+  }
+}
