@@ -19,7 +19,7 @@ function QuoteGstSettings({ userId }: { userId: string }) {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
-      <Link to="/admin/quotes" className="inline-flex min-h-11 items-center text-sm font-bold text-brand">← Quote register</Link>
+      <Link to="/admin/quotes" className="hidden min-h-11 items-center text-sm font-bold text-brand lg:inline-flex">← Quote register</Link>
       <header className="mb-5 mt-2">
         <h1 className="text-3xl font-black tracking-tight">Product GST</h1>
         <p className="mt-2 text-sm text-muted">Set the GST rate used in new quotations. Catalogue rates are treated as pre-GST. Enter 0 if the quoted GST rate is zero.</p>

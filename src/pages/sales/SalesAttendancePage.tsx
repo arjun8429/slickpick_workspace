@@ -177,8 +177,8 @@ export function SalesAttendancePage() {
           {resetMutation.isError && <p className="mt-5 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-900" role="alert">{resetMutation.error.message}</p>}
           {resetMutation.isSuccess && <p className="mt-5 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-900" role="status">Attendance reset. The record was deleted.</p>}
           <div className="mt-6 flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <Link to="/sales" className="inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-bold text-brand hover:bg-brand/5">← Back to home</Link>
-            <button type="button" onClick={reset} disabled={!canReset || busy || offline} className="min-h-11 rounded-xl border border-red-200 px-4 text-sm font-bold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40">{resetMutation.isPending ? 'Resetting…' : 'Reset attendance'}</button>
+            <Link to="/sales" className="hidden min-h-11 items-center justify-center rounded-xl px-4 text-sm font-bold text-brand hover:bg-brand/5 lg:inline-flex">← Back to home</Link>
+            <button type="button" onClick={reset} disabled={!canReset || busy || offline} className="min-h-11 rounded-xl border border-red-200 px-4 text-sm font-bold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40 sm:ml-auto lg:ml-0">{resetMutation.isPending ? 'Resetting…' : 'Reset attendance'}</button>
           </div>
         </section>
       </div>

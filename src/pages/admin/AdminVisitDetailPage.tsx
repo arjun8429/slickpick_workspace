@@ -42,7 +42,7 @@ function AdminVisitDetailView({ viewerId, reference }: { viewerId: string; refer
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
-      <Link to="/admin/visits" className="mb-3 inline-flex min-h-11 items-center text-sm font-bold text-brand">← Back to visits</Link>
+      <Link to="/admin/visits" className="mb-3 hidden min-h-11 items-center text-sm font-bold text-brand lg:inline-flex">← Back to visits</Link>
       {reference && detail.isPending && <p role="status" className="text-sm text-muted">Loading visit…</p>}
       {detail.isError && (
         <div role="alert">

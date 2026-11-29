@@ -48,7 +48,7 @@ function BillDetail({ id, userId, role }: { id?: string; userId: string; role: R
     <main className="quote-print-page mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
       <div className="quote-print-controls mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
         <div className="flex flex-wrap gap-x-1">
-          <Link to={`${base}/billing`} className={link}>← Billing</Link>
+          <Link to={`${base}/billing`} className="hidden min-h-11 w-fit items-center rounded-xl px-3 text-sm font-bold text-brand hover:bg-brand/5 lg:inline-flex">← Billing</Link>
           {savedQuote && <Link to={`${base}/quotes/${savedQuote.id}`} className={link}>View quotation</Link>}
         </div>
         {bill && <DocumentPdfActions document={bill} />}

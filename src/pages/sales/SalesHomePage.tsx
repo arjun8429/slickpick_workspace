@@ -69,7 +69,7 @@ export function SalesHomePage() {
           <div className="mb-3"><p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">Get things done</p><h2 className="mt-1 text-xl font-extrabold tracking-tight">Quick actions</h2></div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {quickActions.map((action) => (
-              <Link key={action.label} to={action.to} className={`group rounded-3xl border p-5 shadow-card transition hover:-translate-y-1 ${action.accent ? 'border-brand bg-brand text-white' : 'border-border bg-white text-ink'}`}>
+              <Link key={action.label} to={action.to} state={{ mobileBackTo: '/sales' }} className={`group rounded-3xl border p-5 shadow-card transition hover:-translate-y-1 ${action.accent ? 'border-brand bg-brand text-white' : 'border-border bg-white text-ink'}`}>
                 <span className={`grid size-11 place-items-center rounded-2xl ${action.accent ? 'bg-white/15 text-accent' : 'bg-brand/10 text-brand'}`}><AppIcon name={action.icon} /></span>
                 <h3 className="mt-5 font-extrabold">{action.label}</h3>
                 <p className={`mt-1 text-sm ${action.accent ? 'text-white/65' : 'text-muted'}`}>{action.detail}</p>

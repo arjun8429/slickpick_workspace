@@ -18,7 +18,7 @@ import { supabase, type SalesVisitOutlet } from '../../lib/supabaseClient'
 import { QuoteDocument, QuoteTotals } from './QuoteDocument'
 
 const fieldClass = 'mt-1.5 block min-h-12 w-full min-w-0 rounded-xl border border-border bg-white px-3 py-2 text-base font-normal text-ink'
-const secondaryLink = 'inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold text-brand hover:bg-brand/5'
+const secondaryLink = 'hidden min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold text-brand hover:bg-brand/5 lg:inline-flex'
 const emptyCustomer = { name: '', contact: '', mobile: '', type: 'Retailer' as CustomerType, area: '', gstin: '' }
 const emptyItem = (): QuoteDraftItem => ({ key: crypto.randomUUID(), productId: '', quantity: '1', discount: '0' })
 

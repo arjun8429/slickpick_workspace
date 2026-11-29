@@ -14,7 +14,7 @@ import { supabase, type SalesVisitLogRow, type SalesVisitOutlet } from '../../li
 import { emptyVisitDraft, loadVisitDraft, storeVisitDraft, visitFieldLimits, type VisitDraft } from '../../lib/visitDraft'
 import { looseMakhanaOption, makhanaSellingOptions, monthlySalesOptions, noOrderReasons, packetSizeOptions, shopCategories, visitOutcomeRules, visitOutcomes, visitTypes } from '../../lib/visitFields'
 
-const backLinkClass = 'inline-flex min-h-11 items-center text-sm font-bold text-brand'
+const backLinkClass = 'hidden min-h-11 items-center text-sm font-bold text-brand lg:inline-flex'
 const freshLocationOptions: PositionOptions = { maximumAge: 0, timeout: 10000 }
 type VisitPhoto = { id: string; file: File; preview: string }
 type VisitPlace = Pick<SalesVisitOutlet, 'town_city' | 'district' | 'market_locality'>

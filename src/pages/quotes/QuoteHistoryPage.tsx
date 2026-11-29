@@ -152,7 +152,7 @@ function QuoteDetail({ userId, role, id }: { userId: string; role: Role; id?: st
   return (
     <main className={`${pageClass} quote-print-page`}>
       <div className="quote-print-controls mb-4 flex flex-col items-stretch justify-between gap-2 md:flex-row md:items-start">
-        <Link to={`${base}/quotes`} className={`${linkButton} w-fit shrink-0`}>
+        <Link to={`${base}/quotes`} className="hidden min-h-11 w-fit shrink-0 items-center justify-center rounded-xl px-3 text-sm font-bold text-brand hover:bg-brand/5 lg:inline-flex">
           ← {admin ? 'Quote register' : 'My quotes'}
         </Link>
         {document && record && (
