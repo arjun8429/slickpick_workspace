@@ -2,9 +2,18 @@
 node_modules/
 dist/
 dist-ssr/
+.netlify/
+coverage/
+test-results/
+playwright-report/
+supabase/.temp/
+supabase/.branches/
 *.log
 *.tsbuildinfo
 
 .env
 .env.*
 !.env.example
+.envrc
+*.pem
+*.key

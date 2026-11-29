@@ -4,6 +4,7 @@ import type { Role } from './roles'
 export const inactiveAccountMessage = 'Your account is not active. Please contact the owner.'
 
 export type Profile = {
+  id: string
   fullName: string
   role: Role
 }

@@ -1,21 +1,205 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #f7f8f3;
-  --color-ink: #1d3029;
-  --color-muted: #4f635b;
-  --color-brand: #174436;
-  --color-brand-hover: #10392c;
-  --color-border: #d8e1d9;
-  --color-focus: #297354;
+  --color-canvas: #f8f5fa;
+  --color-ink: #291a2d;
+  --color-muted: #716575;
+  --color-brand: #5b1468;
+  --color-brand-dark: #3d0b49;
+  --color-brand-hover: #491053;
+  --color-accent: #ffae00;
+  --color-accent-soft: #ffc23d;
+  --color-border: #e7dfea;
+  --color-focus: #7c2d8c;
+  --color-success: #20a66a;
+  --shadow-card: 0 18px 50px -32px rgba(61, 11, 73, 0.35);
+}
+
+@page sales-quotation {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  body:has(.quote-print-page .quote-document),
+  .app-shell:has(.quote-print-page .quote-document) {
+    min-height: 0;
+    background: white;
+  }
+
+  .app-shell:has(.quote-print-page .quote-document) {
+    > :not(.app-shell-content),
+    .app-shell-content > header,
+    .quote-print-controls {
+      display: none;
+    }
+
+    .app-shell-content,
+    .quote-print-page {
+      margin: 0;
+      padding: 0;
+      max-width: none;
+    }
+  }
+
+  .quote-print-page .quote-document {
+    page: sales-quotation;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    print-color-adjust: exact;
+
+    .quote-items { overflow: visible; }
+    table { min-width: 0; }
+    tr, header, .quote-totals { break-inside: avoid; }
+  }
 }
 
 @layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-width: 320px;
+    background: var(--color-canvas);
+  }
+
   body {
     @apply bg-canvas text-ink antialiased;
+    margin: 0;
+    min-width: 320px;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
 
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-focus;
+  }
+
+  button, a, input, select, textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, a {
+    touch-action: manipulation;
+  }
+
+  ::selection {
+    color: white;
+    background: var(--color-brand);
+  }
+}
+
+.form-choice {
+  border-color: color-mix(in srgb, var(--color-brand) 20%, var(--color-border));
+  background-color: white;
+  color: var(--color-ink);
+  color-scheme: light;
+}
+
+.form-choice:enabled:is(:hover, :focus, [aria-expanded="true"]) {
+  border-color: var(--color-focus);
+}
+
+.form-choice:disabled {
+  border-color: var(--color-border);
+  background-color: var(--color-canvas);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+select.form-choice:enabled {
+  cursor: pointer;
+}
+
+select.form-choice > button {
+  display: none;
+}
+
+.form-choice-menu {
+  @apply rounded-xl border border-brand/20 bg-white p-1 shadow-lg;
+}
+
+@supports (appearance: base-select) and selector(::picker(select)) {
+  select.form-choice,
+  select.form-choice::picker(select) {
+    appearance: base-select;
+  }
+
+  select.form-choice,
+  select.form-choice > button {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  select.form-choice > button {
+    flex: 1;
+    min-inline-size: 0;
+    text-align: start;
+  }
+
+  select.form-choice selectedcontent {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  select.form-choice::picker(select) {
+    @apply rounded-xl border border-brand/20 bg-white p-1.5 text-ink shadow-lg;
+    margin-block: 0.25rem;
+    inline-size: anchor-size(width);
+    max-block-size: min(16rem, 45dvh);
+    position-area: block-end span-inline-end;
+    position-try-order: normal;
+    position-try-fallbacks: flip-block;
+    overscroll-behavior: contain;
+  }
+
+  select.form-choice::picker-icon {
+    content: '';
+    flex: none;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-inline-start: auto;
+    margin-inline-end: 0.125rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    color: var(--color-brand);
+    transform: translateY(-1px) rotate(45deg);
+  }
+
+  select.form-choice:open::picker-icon {
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  select.form-choice:disabled::picker-icon {
+    color: var(--color-muted);
+  }
+
+  select.form-choice option {
+    @apply min-h-11 rounded-lg px-2.5 py-2 text-sm font-medium;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  select.form-choice option:enabled:is(:hover, :focus-visible) {
+    @apply bg-brand/5 text-brand;
+  }
+
+  select.form-choice option:enabled:checked {
+    @apply bg-brand/10 text-brand;
+  }
+
+  select.form-choice option:focus-visible {
+    outline-width: 1px;
+    outline-offset: -2px;
+  }
+
+  select.form-choice option:disabled {
+    color: var(--color-muted);
+    opacity: 0.8;
   }
 }

@@ -34,7 +34,9 @@ function LoginForm({ accountRejected }: { accountRejected: boolean }) {
   const message = error ?? (accountRejected ? inactiveAccountMessage : null)
   return (
     <Layout>
-      <h1 className="text-3xl font-semibold tracking-tight">Sign in</h1>
+      <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Welcome back</p>
+      <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Sign in to continue</h1>
+      <p className="mt-2 text-sm text-muted">Access your Slick Pick sales workspace.</p>
       <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
         <label className="block font-medium">
           Email

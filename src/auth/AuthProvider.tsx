@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { skipToken, useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { AppSupabaseClient } from '../lib/supabaseClient'
 import { AuthContext } from './authContext'
 import type { AuthState, Profile } from './authContext'
@@ -21,7 +21,7 @@ async function loadProfile(
   if (error) throw error
   if (!data?.is_active) return null
   if (!isRole(data.role)) throw new Error('Unrecognized profile role.')
-  return { fullName: data.full_name, role: data.role }
+  return { id: userId, fullName: data.full_name, role: data.role }
 }
 
 export function AuthProvider({
@@ -35,25 +35,27 @@ export function AuthProvider({
   const [accountRejected, setAccountRejected] = useState(false)
   const [rejectionError, setRejectionError] = useState(false)
   const rejecting = useRef(false)
+  const queryClient = useQueryClient()
 
   useEffect(() => {
     const { data: { subscription } } = client.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT') {
         setAccountRejected(rejecting.current)
         rejecting.current = false
+        queryClient.clear()
       }
       setUserId(session?.user.id ?? null)
     })
     return () => subscription.unsubscribe()
-  }, [client])
+  }, [client, queryClient])
 
   const profile = useQuery({
     queryKey: ['profile', userId],
     queryFn: userId ? ({ signal }) => loadProfile(client, userId, signal) : skipToken,
     gcTime: 0,
-    retry: false,
+    retry: 1,
     networkMode: 'always',
-    refetchOnReconnect: false,
+    refetchOnReconnect: true,
     refetchOnWindowFocus: false,
   })
 
@@ -61,6 +63,7 @@ export function AuthProvider({
     try {
       // Local sign-out clears this browser's session before server revocation.
       await client.auth.signOut({ scope: 'local' })
+      Object.keys(localStorage).filter((key) => key.startsWith('drishti.visit-draft.')).forEach((key) => localStorage.removeItem(key))
       return true
     } catch {
       return false
@@ -80,6 +83,7 @@ export function AuthProvider({
   async function signIn(email: string, password: string) {
     setAccountRejected(false)
     setRejectionError(false)
+    if (!navigator.onLine) return 'Reconnect to the internet to sign in.'
     try {
       const { error } = await client.auth.signInWithPassword({ email, password })
       if (!error) return null
@@ -95,10 +99,10 @@ export function AuthProvider({
     state = { status: 'loading', message: 'Checking your session…' }
   } else if (userId === null) {
     state = { status: 'signedOut', accountRejected }
-  } else if (profile.isError) {
-    state = { status: 'profileError', retry: () => void profile.refetch() }
   } else if (profile.data) {
     state = { status: 'active', profile: profile.data }
+  } else if (profile.isError) {
+    state = { status: 'profileError', retry: () => void profile.refetch() }
   } else if (inactive && rejectionError) {
     state = { status: 'rejectionError', retry: rejectAccount }
   } else {
