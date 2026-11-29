@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { SignOutButton } from '../auth/SignOutButton'
 import { useAuth } from '../auth/useAuth'
 
-type IconName = 'home' | 'rates' | 'stock' | 'visits' | 'profile' | 'attendance' | 'menu' | 'close' | 'search' | 'edit' | 'delete' | 'location' | 'quote' | 'ticket' | 'followUp' | 'share' | 'download' | 'bill'
+type IconName = 'home' | 'rates' | 'stock' | 'visits' | 'profile' | 'attendance' | 'menu' | 'close' | 'search' | 'edit' | 'delete' | 'location' | 'quote' | 'ticket' | 'followUp' | 'share' | 'download' | 'bill' | 'back'
 
 const salesNavigation = [
   { label: 'Home', to: '/sales', icon: 'home' as const, end: true },
@@ -62,16 +62,18 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
-function AttendanceLink({ compact = false, onNavigate }: { compact?: boolean; onNavigate?: () => void }) {
+function AttendanceLink({ compact = false, iconOnly = false, onNavigate }: { compact?: boolean; iconOnly?: boolean; onNavigate?: () => void }) {
+  const location = useLocation()
   return (
     <Link
       to="/sales/attendance"
+      state={{ mobileBackTo: `${location.pathname}${location.search}${location.hash}` }}
       onClick={onNavigate}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent font-bold text-brand-dark shadow-sm transition hover:-translate-y-0.5 hover:bg-accent-soft ${compact ? 'px-2 min-[350px]:px-3' : 'px-4'}`}
+      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl bg-accent font-bold text-brand-dark shadow-sm transition hover:-translate-y-0.5 hover:bg-accent-soft ${compact ? 'px-2 min-[350px]:px-3' : 'px-4'}`}
       aria-label="Mark my attendance"
     >
       <AppIcon name="attendance" className="size-5" />
-      {compact ? <span className="hidden text-xs min-[350px]:inline">Attendance</span> : <span>Mark my attendance</span>}
+      {compact ? !iconOnly && <span className="hidden text-xs min-[350px]:inline">Attendance</span> : <span>Mark my attendance</span>}
     </Link>
   )
 }
@@ -95,6 +97,29 @@ function pageTitle(pathname: string) {
   return 'Dashboard'
 }
 
+function mobileBackPath(pathname: string, home: string, from: unknown) {
+  const [, , section, first, second, third] = pathname.split('/')
+  switch (section) {
+    case 'rates':
+    case 'stock':
+      return home
+    case 'attendance':
+      return typeof from === 'string' && from !== pathname && (from === home || from.startsWith(`${home}/`)) ? from : home
+    case 'visit':
+      return from === home ? home : `${home}/visits`
+    case 'visits':
+      if (first === 'log' && second && third === 'edit') return `${home}/visits/log/${second}`
+      return first ? `${home}/visits` : home
+    case 'quotes':
+      if (first === 'new' && from === home) return home
+      return first ? `${home}/quotes` : home
+    case 'billing':
+      return first ? `${home}/billing` : home
+    default:
+      return null
+  }
+}
+
 export function AppShell({ children }: { children?: ReactNode }) {
   const { state } = useAuth()
   const location = useLocation()
@@ -107,6 +132,9 @@ export function AppShell({ children }: { children?: ReactNode }) {
   }, [menuOpen])
 
   if (state.status !== 'active') return children ?? <Outlet />
+  const pathname = location.pathname.replace(/\/+$/, '')
+  const title = pageTitle(pathname)
+  const backTo = mobileBackPath(pathname, sales ? '/sales' : '/admin', location.state?.mobileBackTo)
 
   return (
     <div className="app-shell min-h-dvh bg-canvas">
@@ -120,12 +148,18 @@ export function AppShell({ children }: { children?: ReactNode }) {
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 flex min-h-18 items-center justify-between gap-3 border-b border-border/80 bg-white/90 px-4 backdrop-blur-xl lg:hidden">
+      <header className="sticky top-0 z-30 flex min-h-18 items-center gap-2 border-b border-border/80 bg-white/90 px-3 backdrop-blur-xl sm:gap-3 sm:px-4 lg:hidden">
+        {backTo && (
+          <Link to={backTo} replace className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl border border-border bg-white px-2 text-sm font-bold text-brand hover:bg-brand/5">
+            <AppIcon name="back" className="size-4" />Back
+          </Link>
+        )}
+        {backTo && <p className="min-w-0 flex-1 truncate text-sm font-extrabold text-ink">{title}</p>}
         <button type="button" onClick={() => setMenuOpen(true)} className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-white text-ink" aria-label="Open menu">
           <AppIcon name="menu" className="size-6" />
         </button>
-        <Brand compact />
-        <div className="ml-auto">{sales ? <AttendanceLink compact /> : <span className="block size-11" />}</div>
+        {!backTo && <Brand compact />}
+        {sales && pathname !== '/sales/attendance' && <div className="ml-auto shrink-0"><AttendanceLink compact iconOnly={Boolean(backTo)} /></div>}
       </header>
 
       {menuOpen && (
@@ -139,7 +173,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
               </button>
             </div>
             <div className="mt-9 flex-1"><Navigation onNavigate={() => setMenuOpen(false)} /></div>
-            {sales && <AttendanceLink onNavigate={() => setMenuOpen(false)} />}
+            {sales && pathname !== '/sales/attendance' && <AttendanceLink onNavigate={() => setMenuOpen(false)} />}
             <div className="mt-4 border-t border-white/10 pt-4">
               <p className="truncate px-2 text-sm font-semibold text-white">{state.profile.fullName}</p>
               <p className="mb-3 px-2 text-xs text-white/55">{state.profile.role === 'admin' ? 'Administrator' : 'Sales Executive'}</p>
@@ -153,7 +187,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
         <header className="sticky top-0 z-20 hidden min-h-20 items-center justify-between border-b border-border/70 bg-white/85 px-8 backdrop-blur-xl lg:flex">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted">Slick Pick workspace</p>
-            <h1 className="mt-0.5 text-xl font-bold tracking-tight">{pageTitle(location.pathname)}</h1>
+            <h1 className="mt-0.5 text-xl font-bold tracking-tight">{title}</h1>
           </div>
           {sales && <AttendanceLink />}
         </header>
@@ -182,6 +216,7 @@ export function AppIcon({ name, className = 'size-5' }: { name: IconName; classN
     location: <><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></>,
     menu: <path d="M4 7h16M4 12h16M4 17h16"/>,
     close: <path d="m6 6 12 12M18 6 6 18"/>,
+    back: <path d="m14 5-7 7 7 7M7 12h14"/>,
     search: <><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></>,
     edit: <><path d="m15 5 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z"/></>,
     delete: <><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></>,

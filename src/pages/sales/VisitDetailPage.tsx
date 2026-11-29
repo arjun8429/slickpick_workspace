@@ -52,7 +52,7 @@ export function VisitDetailPage() {
   return (
     <>
       <main className="mx-auto max-w-3xl px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:py-8">
-        <Link to="/sales/visits" className="mb-3 inline-flex min-h-11 items-center text-sm font-bold text-brand">← Back to visits</Link>
+        <Link to="/sales/visits" className="mb-3 hidden min-h-11 items-center text-sm font-bold text-brand lg:inline-flex">← Back to visits</Link>
         {visit.isPending && <p role="status" className="text-sm text-muted">Loading visit…</p>}
         {visit.isError && <div role="alert"><p className="mb-3">Could not load this visit.</p><Button onClick={() => void visit.refetch()}>Try again</Button></div>}
         {visit.isSuccess && !visit.data && <p role="alert">Visit not found.</p>}
